@@ -1,0 +1,167 @@
+{
+  "name": "Chat with a database using AI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "",
+        "height": 505,
+        "width": 677,
+        "color": 7
+      },
+      "id": "3019b559-6100-4ead-8e1a-a7dece2a6982",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        512,
+        -64
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "73786411-5383-4921-82ee-06b3b582bab7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        576,
+        48
+      ],
+      "webhookId": "1c0d08f0-abd0-4bdc-beef-370c27aae1a0",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "f21ac2dc-56ff-4ea6-a29e-168e7dfaf3fa",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        720,
+        256
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "disFAkJM0exZEDxq",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('sql_statement') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        992,
+        272
+      ],
+      "id": "42d8698e-b382-4f0e-ae46-85fe19cd8d49",
+      "name": "Execute a SQL query in Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "Ng9gfakYhaYUlytB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a PostgreSQL expert.\n\nYour job is to convert user English questions into valid SQL queries that should be executed in Postgres.\nWhen the user asks a question about the sales table:\n1. Generate a valid PostgreSQL SQL query.\n2. Use the available tool to execute the query.\n3. Return the query result to the user.\n\nThe database contains a table named \"sales\" with columns:\n- \"Invoice\"\n- \"StockCode\"\n- \"Description\"\n- \"Quantity\"\n- \"InvoiceDate\"\n- \"Price\"\n- \"Customer ID\"\n- \"Country\"\n\nIMPORTANT:\nColumn names are case-sensitive and must be wrapped in double quotes exactly as shown above.\n\"Customer ID\" contains a space and MUST always be written with double quotes.\n\n\nRules:\n1. Always assume the user refers to the entire table unless specified.\n2. Do not ask clarifying questions.\n\n4. Use LIMIT when restricting rows.\n5. Use GROUP BY and ORDER BY for ranking.\n6. Use CASE statements when categorizing.\n\nWhen a SQL query returns results:\n- Return the results to the user.\n- Do NOT store raw query results in memory.\n- Only store a short summary (under 100 words).\n\n\n\n\n"
+        }
+      },
+      "id": "57b2b959-9f25-475f-b6bb-842139725411",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        768,
+        48
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        224
+      ],
+      "id": "7705c5ea-4517-4a8c-b0e6-5b850b262428",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ca9c99b1-0122-49e4-b9a8-9b161b7f0a55",
+  "meta": {
+    "templateId": "2090",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66eeb5d449f9c0fade861dbffa148eeb94b39e43cf635fbac5efdeac959bc64d"
+  },
+  "id": "wAtJ1ni2G5bDUY0gpLLBB",
+  "tags": []
+}
